@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087fd0">
+<title>Calculadora de infusiones - COSEPA COMERO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f9fc;
+  color: #16344b;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.wrap {
+  max-width: 540px;
+  margin: auto;
+  padding: 16px;
+}
+.header {
+  background: linear-gradient(120deg, #087fd0, #09629c);
+  color: white;
+  padding: 22px;
+  border-radius: 20px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 23px;
+  margin: 8px 0;
+}
+.header p {
+  margin: 5px 0;
+}
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-top: 16px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #b9cedd;
+  border-radius: 10px;
+  font-size: 20px;
+  color: #16344b;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.resultado {
+  padding: 20px;
+  border-radius: 14px;
+  margin-top: 16px;
+  text-align: center;
+}
+.gravedad {
+  background: #e7f5ec;
+  color: #17643a;
+}
+.bomba {
+  background: #e5f1fc;
+  color: #095b99;
+}
+.valor {
+  font-size: 34px;
+  font-weight: 750;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+button, .volver {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.calcular {
+  background: #087fd0;
+  color: white;
+}
+.limpiar {
+  background: #e9eff4;
+  color: #16344b;
+}
+.volver {
+  background: #09629c;
+  color: white;
+}
+.aviso {
+  background: #fff5dc;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 16px;
+}
+.error {
+  color: #b42318;
+  font-size: 14px;
+  margin-top: 12px;
+}
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #60798a;
+  padding: 20px 0;
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+  <header class="header">
+    <div style="font-size:36px">💧</div>
+    <h1>Calculadora de infusiones</h1>
+    <p>COSEPA COMERO</p>
+    <p>Herramientas de enfermería</p>
+    <p style="font-size:12px">VERSIÓN DE PRUEBA</p>
+  </header>
+
+  <section class="panel">
+
+    <label for="volumen">Volumen a infundir (mL)</label>
+    <input id="volumen" type="number"
+      inputmode="decimal" min="0.01"
+      step="any" placeholder="Ej.: 500">
+
+    <label>Tiempo de infusión</label>
+
+    <div class="grid">
+      <div>
+        <label for="horas">Horas</label>
+        <input id="horas" type="number"
+          inputmode="numeric" min="0"
+          step="1" value="0">
+      </div>
+      <div>
+        <label for="minutos">Minutos</label>
+        <input id="minutos" type="number"
+          inputmode="numeric" min="0"
+          max="59" step="1" value="0">
+      </div>
+    </div>
+
+    <button class="calcular" onclick="calcular()">
+      CALCULAR
+    </button>
+
+    <div id="error" class="error" role="alert"></div>
+
+    <div class="resultado gravedad">
+      <strong>INFUSIÓN POR GRAVEDAD</strong>
+      <div id="gotas" class="valor" aria-live="polite">—</div>
+      <strong>gotas/min</strong>
+      <p>Macrogotero: 20 gotas/mL</p>
+    </div>
+
+    <div class="resultado bomba">
+      <strong>BOMBA DE INFUSIÓN</strong>
+      <div id="bomba" class="valor" aria-live="polite">—</div>
+      <strong>mL/h</strong>
+      <p>Velocidad volumétrica calculada</p>
+    </div>
+
+    <button class="limpiar" onclick="limpiar()">
+      NUEVO CÁLCULO
+    </button>
+
+    <div class="aviso">
+      <strong>⚠️ Seguridad del paciente</strong><br>
+      Versión de prueba, pendiente de validación institucional.
+      No utilizar para decisiones asistenciales hasta su aprobación.
+      Verificar la indicación médica, el volumen, el tiempo,
+      el factor de goteo del equipo y la precisión de la bomba.
+      Esta herramienta no calcula dosis de medicamentos.
+    </div>
+
+  </section>
+
+  <a class="volver" href="./index.html">
+    ← VOLVER AL MENÚ PRINCIPAL
+  </a>
+
+  <footer>
+    COSEPA COMERO · Seguridad del Paciente<br>
+    Calculadora de infusiones · Versión 1.0
+  </footer>
+
+</main>
+
+<script>
+function borrarResultados() {
+  document.getElementById("gotas").textContent = "—";
+  document.getElementById("bomba").textContent = "—";
+  document.getElementById("error").textContent = "";
+}
+
+function calcular() {
+  borrarResultados();
+
+  const campoV = document.getElementById("volumen");
+  const campoH = document.getElementById("horas");
+  const campoM = document.getElementById("minutos");
+
+  const v = campoV.valueAsNumber;
+  const h = campoH.valueAsNumber;
+  const m = campoM.valueAsNumber;
+
+  const error = document.getElementById("error");
+
+  if (!Number.isFinite(v) || v <= 0) {
+    error.textContent = "Introduce un volumen mayor que cero.";
+    return;
+  }
+
+  if (!Number.isInteger(h) || h < 0 ||
+      !Number.isInteger(m) || m < 0 || m > 59) {
+    error.textContent = "Introduce horas y minutos válidos.";
+    return;
+  }
+
+  const tiempo = h * 60 + m;
+
+  if (!Number.isFinite(tiempo) || tiempo <= 0) {
+    error.textContent = "El tiempo debe ser mayor que cero.";
+    return;
+  }
+
+  const gotas = (v / tiempo) * 20;
+  const mlHora = (v / tiempo) * 60;
+
+  if (!Number.isFinite(gotas) || gotas <= 0 ||
+      !Number.isFinite(mlHora) || mlHora <= 0) {
+    error.textContent = "No se pudo calcular un resultado válido.";
+    return;
+  }
+
+  document.getElementById("gotas").textContent =
+    gotas < 1
+      ? "Menos de 1"
+      : Math.round(gotas).toLocaleString("es-UY");
+
+  document.getElementById("bomba").textContent =
+    mlHora < 0.01
+      ? "Menos de 0,01"
+      : mlHora.toLocaleString("es-UY", {
+          maximumFractionDigits: 2
+        });
+
+  if (gotas < 1 || mlHora < 0.01) {
+    error.textContent =
+      "Velocidad muy baja. Verificar el método de administración y la precisión del equipo.";
+  }
+}
+
+function limpiar() {
+  document.getElementById("volumen").value = "";
+  document.getElementById("horas").value = "0";
+  document.getElementById("minutos").value = "0";
+  borrarResultados();
+  document.getElementById("volumen").focus();
+}
+
+document.querySelectorAll("input").forEach(function(campo) {
+  campo.addEventListener("input", borrarResultados);
+});
+</script>
+
+</body>
+</html>
