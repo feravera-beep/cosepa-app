@@ -4,6 +4,7 @@ const CACHE='cosepa-v10-20261229';
 const ASSETS = [
   './',
   './index.html',
+  './calculadora.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
