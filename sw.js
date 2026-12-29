@@ -1,5 +1,5 @@
 
-const CACHE='cosepa-v07-20261122';
+const CACHE='cosepa-v08-20261229';
 
 const ASSETS = [
   './',
